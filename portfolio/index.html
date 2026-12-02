@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brahma Studio — AI Animation, Documentaries & Short Films</title>
+  <meta name="description" content="Brahma Studio is an AI animation studio by Adarsh Bhardwaj and Alok Singh. We create animated documentaries, realistic cinematic documentaries, 3D faceless animations and AI short films for YouTube channels and brands." />
+  <meta name="theme-color" content="#08080a" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Brahma Studio — We Create Worlds with AI" />
+  <meta property="og:description" content="Animated documentaries, cinematic documentaries, 3D faceless animation and AI short films." />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="#top" class="brand" aria-label="Brahma Studio home">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3c2.6 3.4 2.6 9.6 0 13.4C9.4 12.6 9.4 6.4 12 3z" />
+        <path d="M12 16.4C9.2 15.9 5.6 13.6 4.2 9.6c3.6.2 6.6 2.4 7.8 6.8z" />
+        <path d="M12 16.4c2.8-.5 6.4-2.8 7.8-6.8-3.6.2-6.6 2.4-7.8 6.8z" />
+        <path d="M5 19.5h14" />
+      </svg>
+      <span class="brand__name">Brahma<span>Studio</span></span>
+    </a>
+
+    <nav class="nav__links" id="navLinks" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#team">Team</a>
+      <a href="#process">Process</a>
+      <a href="#contact" class="btn btn--small btn--gold">Hire Us</a>
+    </nav>
+
+    <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <canvas class="hero__canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="letterbox letterbox--top" aria-hidden="true"></div>
+      <div class="letterbox letterbox--bottom" aria-hidden="true"></div>
+
+      <div class="hero__inner container">
+        <p class="eyebrow reveal">AI Animation Studio · India</p>
+        <h1 class="hero__title reveal">
+          We don’t just animate.<br />
+          <em>We create worlds.</em>
+        </h1>
+        <p class="hero__lead reveal">
+          Brahma Studio crafts animated documentaries, realistic cinematic documentaries,
+          3D faceless animation and AI short films — story-first, cinematic, and ready for your audience.
+        </p>
+        <div class="hero__cta reveal">
+          <a href="#work" class="btn btn--gold">View Our Work</a>
+          <a href="#contact" class="btn btn--ghost">Start a Project</a>
+        </div>
+      </div>
+
+      <a href="#work" class="hero__scroll" aria-label="Scroll to work">
+        <span>Scroll</span><i></i>
+      </a>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Animated Documentaries</span><b>✦</b>
+        <span>Cinematic Documentaries</span><b>✦</b>
+        <span>3D Faceless Animation</span><b>✦</b>
+        <span>AI Short Films</span><b>✦</b>
+        <span>Animated Documentaries</span><b>✦</b>
+        <span>Cinematic Documentaries</span><b>✦</b>
+        <span>3D Faceless Animation</span><b>✦</b>
+        <span>AI Short Films</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- ============ WORK ============ -->
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow reveal">Selected Work</p>
+          <h2 class="section__title reveal">Stories we’ve <em>brought to life</em></h2>
+          <p class="section__lead reveal">A selection of films and series we’ve produced for YouTube channels and creators. Click any project to watch.</p>
+        </div>
+
+        <div class="filters reveal" id="filters" role="tablist" aria-label="Filter projects">
+          <button class="filter is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="filter" data-filter="animated-documentary" role="tab" aria-selected="false">Animated Docs</button>
+          <button class="filter" data-filter="cinematic-documentary" role="tab" aria-selected="false">Cinematic Docs</button>
+          <button class="filter" data-filter="3d-faceless" role="tab" aria-selected="false">3D Faceless</button>
+          <button class="filter" data-filter="ai-short-film" role="tab" aria-selected="false">AI Short Films</button>
+        </div>
+
+        <div class="grid" id="workGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="section section--alt" id="services">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow reveal">What We Make</p>
+          <h2 class="section__title reveal">Four ways we <em>tell your story</em></h2>
+        </div>
+
+        <div class="services">
+          <article class="service reveal">
+            <span class="service__num">01</span>
+            <svg class="service__icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="24" rx="3"/><path d="M20 17l9 5-9 5z"/><path d="M14 40h20"/></svg>
+            <h3>Animated Documentaries</h3>
+            <p>Research-driven stories turned into rich, illustrated animation — history, science, mysteries and explainers that keep viewers watching till the end.</p>
+            <ul><li>Script & research support</li><li>Illustrated / 2.5D animation</li><li>Voice-over & sound design</li></ul>
+          </article>
+
+          <article class="service reveal">
+            <span class="service__num">02</span>
+            <svg class="service__icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="6"/><path d="M24 9v6M24 33v6M9 24h6M33 24h6"/></svg>
+            <h3>Realistic Cinematic Documentaries</h3>
+            <p>Photoreal, film-grade AI visuals that recreate eras, places and events with the look and weight of a high-budget documentary.</p>
+            <ul><li>Photoreal AI cinematography</li><li>Colour grading & film look</li><li>Cinematic score & ambience</li></ul>
+          </article>
+
+          <article class="service reveal">
+            <span class="service__num">03</span>
+            <svg class="service__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l16 9v18l-16 9-16-9V15z"/><path d="M8 15l16 9 16-9M24 24v18"/></svg>
+            <h3>3D Faceless Animation</h3>
+            <p>Consistent 3D characters and worlds for faceless YouTube channels — built to publish regularly without ever showing a face on camera.</p>
+            <ul><li>Consistent characters & style</li><li>Series-ready production</li><li>Shorts & long-form formats</li></ul>
+          </article>
+
+          <article class="service reveal">
+            <span class="service__num">04</span>
+            <svg class="service__icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="14" width="32" height="24" rx="2"/><path d="M8 14l5-6h26l-5 6M17 8l-4 6M26 8l-4 6M35 8l-4 6"/></svg>
+            <h3>AI Short Films</h3>
+            <p>Original narrative films — from concept and script to final cut — with directed performances, emotional pacing and an original soundscape.</p>
+            <ul><li>Concept, script & storyboard</li><li>AI direction & animation</li><li>Edit, music & final master</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEAM ============ -->
+    <section class="section" id="team">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow reveal">The Team</p>
+          <h2 class="section__title reveal">Two creators. <em>One studio.</em></h2>
+          <p class="section__lead reveal">A small, focused team — so you work directly with the people making your film, from the first idea to the final export.</p>
+        </div>
+
+        <div class="team">
+          <article class="member reveal">
+            <div class="member__portrait">
+              <!-- To use a photo: replace the <span> below with <img src="assets/adarsh.jpg" alt="Adarsh Bhardwaj" /> -->
+              <span class="member__initials">AB</span>
+            </div>
+            <div class="member__body">
+              <h3>Adarsh Bhardwaj</h3>
+              <p class="member__role">AI Director · Animator · Prompt Artist</p>
+              <p>Adarsh leads the creative vision of every project. He shapes the look, directs scenes shot by shot, and engineers the prompts and pipelines that turn a script into consistent, cinematic AI animation.</p>
+              <ul class="tags">
+                <li>Direction</li><li>AI Animation</li><li>Prompt Engineering</li><li>Visual Development</li><li>Storyboarding</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="member reveal">
+            <div class="member__portrait">
+              <!-- To use a photo: replace the <span> below with <img src="assets/alok.jpg" alt="Alok Singh" /> -->
+              <span class="member__initials">AS</span>
+            </div>
+            <div class="member__body">
+              <h3>Alok Singh</h3>
+              <p class="member__role">Editor · Sound Artist · Post-Production</p>
+              <p>Alok gives every film its rhythm and soul. He edits for pacing and retention, designs the soundscape, mixes voice and music, and finishes each video with colour and polish ready for release.</p>
+              <ul class="tags">
+                <li>Editing</li><li>Sound Design</li><li>Music & Mixing</li><li>Colour Grading</li><li>Motion Graphics</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TOOLKIT ============ -->
+    <section class="section section--tight section--alt" id="toolkit">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <p class="eyebrow reveal">Our Toolkit</p>
+          <h2 class="section__title section__title--sm reveal">The best of AI, <em>finished by hand</em></h2>
+        </div>
+        <ul class="tools reveal">
+          <li><b>Runway</b><span>Video generation</span></li>
+          <li><b>Kling</b><span>Video generation</span></li>
+          <li><b>Sora</b><span>Video generation</span></li>
+          <li><b>Pika</b><span>Video generation</span></li>
+          <li><b>Midjourney</b><span>Image &amp; look dev</span></li>
+          <li><b>ElevenLabs</b><span>Voice</span></li>
+          <li><b>Suno</b><span>Music</span></li>
+          <li><b>Premiere Pro</b><span>Editing</span></li>
+          <li><b>After Effects</b><span>Motion &amp; VFX</span></li>
+          <li><b>DaVinci Resolve</b><span>Colour &amp; finishing</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ PROCESS ============ -->
+    <section class="section" id="process">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow reveal">How We Work</p>
+          <h2 class="section__title reveal">From idea to <em>final cut</em></h2>
+        </div>
+
+        <ol class="process">
+          <li class="step reveal">
+            <span class="step__num">01</span>
+            <h3>Brief &amp; Script</h3>
+            <p>We understand your channel, audience and goal, then lock the story, script and voice.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">02</span>
+            <h3>Look &amp; Storyboard</h3>
+            <p>We design the visual style, characters and key frames, and share them with you for approval.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">03</span>
+            <h3>Generate &amp; Animate</h3>
+            <p>Scene by scene, we direct and animate with AI, keeping characters and style consistent.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">04</span>
+            <h3>Edit, Sound &amp; Deliver</h3>
+            <p>We edit, design sound, mix music and grade colour — then deliver a release-ready master.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta">
+      <div class="container cta__inner">
+        <h2 class="reveal">Have a story to tell?<br /><em>Let’s bring it to life.</em></h2>
+        <a href="#contact" class="btn btn--gold reveal">Start a Project</a>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section" id="contact">
+      <div class="container contact">
+        <div class="contact__info">
+          <p class="eyebrow reveal">Contact</p>
+          <h2 class="section__title reveal">Let’s make <em>something remarkable</em></h2>
+          <p class="section__lead reveal">Tell us about your channel or project — the topic, length and deadline — and we’ll get back to you with ideas and next steps.</p>
+
+          <ul class="contact__list reveal">
+            <li>
+              <span>Email</span>
+              <a href="mailto:bbhardwaj1470@gmail.com">bbhardwaj1470@gmail.com</a>
+            </li>
+            <li>
+              <span>Phone</span>
+              <a href="tel:+919759268617">+91 97592 68617</a>
+            </li>
+            <li>
+              <span>WhatsApp</span>
+              <a href="https://wa.me/919759268617" target="_blank" rel="noopener">Chat on WhatsApp →</a>
+            </li>
+          </ul>
+        </div>
+
+        <form class="form reveal" id="contactForm" novalidate>
+          <div class="form__row">
+            <label class="field">
+              <span>Your name</span>
+              <input type="text" name="name" required autocomplete="name" />
+            </label>
+            <label class="field">
+              <span>Your email</span>
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Project type</span>
+            <select name="type">
+              <option>Animated Documentary</option>
+              <option>Realistic Cinematic Documentary</option>
+              <option>3D Faceless Animation</option>
+              <option>AI Short Film</option>
+              <option>Something else</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tell us about your project</span>
+            <textarea name="message" rows="5" required placeholder="Channel link, topic, video length, deadline…"></textarea>
+          </label>
+          <button type="submit" class="btn btn--gold btn--block">Send Enquiry</button>
+          <p class="form__note" id="formNote">This opens your email app with your message ready to send.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="#top" class="brand brand--footer">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3c2.6 3.4 2.6 9.6 0 13.4C9.4 12.6 9.4 6.4 12 3z" />
+          <path d="M12 16.4C9.2 15.9 5.6 13.6 4.2 9.6c3.6.2 6.6 2.4 7.8 6.8z" />
+          <path d="M12 16.4c2.8-.5 6.4-2.8 7.8-6.8-3.6.2-6.6 2.4-7.8 6.8z" />
+          <path d="M5 19.5h14" />
+        </svg>
+        <span class="brand__name">Brahma<span>Studio</span></span>
+      </a>
+      <p class="footer__tag">Creating worlds with AI.</p>
+      <p class="footer__copy">© <span id="year"></span> Brahma Studio · Adarsh Bhardwaj &amp; Alok Singh</p>
+    </div>
+  </footer>
+
+  <!-- ============ VIDEO MODAL ============ -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video player" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog">
+      <button class="modal__close" data-close aria-label="Close video">✕</button>
+      <div class="modal__frame" id="modalFrame"></div>
+      <div class="modal__meta">
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/projects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
