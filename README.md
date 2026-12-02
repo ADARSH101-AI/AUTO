@@ -1,6 +1,6 @@
 # Brahma Studio — Portfolio Website
 
-A dark, cinematic one-page portfolio for **Brahma Studio** (Adarsh Bhardwaj & Alok Singh).
+A dark, cinematic one-page portfolio for **Brahma Studio** (founded by Adarsh Bhardwaj).
 Plain HTML, CSS and JavaScript: no build step, no frameworks.
 
 ```
@@ -34,11 +34,11 @@ Open `js/projects.js` and fill in one block per video:
 
 > The video must allow embedding. This is on by default. If a client's channel has turned it off, the player shows "Video unavailable".
 
-## Add team photos
+## Add the founder photo
 
-1. Put square or 4:3 photos in `assets/`, for example `assets/adarsh.jpg` and `assets/alok.jpg`.
-2. In `index.html`, find `<span class="member__initials">AB</span>` and replace it with
-   `<img src="assets/adarsh.jpg" alt="Adarsh Bhardwaj" />` (and the same for Alok).
+1. Put a portrait photo in `assets/` as `assets/adarsh.jpg`. A 4:5 vertical crop works best.
+2. In `index.html`, in the About section, find `<span class="member__initials">AB</span>` and replace it with
+   `<img src="assets/adarsh.jpg" alt="Adarsh Bhardwaj, founder of Brahma Studio" />`.
 
 ## Preview locally
 
