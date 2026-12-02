@@ -1,175 +1,250 @@
 /* =========================================================
    Brahma Studio — site behaviour
+   No dependencies. Everything degrades to a readable static page.
    ========================================================= */
 (function () {
   "use strict";
 
+  const root = document.documentElement;
+  root.classList.add("js");
+
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  /* ---------- footer year ---------- */
-  $("#year").textContent = new Date().getFullYear();
+  const projects = typeof PROJECTS !== "undefined" ? PROJECTS : [];
+  const labels = typeof CATEGORY_LABELS !== "undefined" ? CATEGORY_LABELS : {};
+  // Preview mode (e.g. a sandboxed preview page): videos open on YouTube, thumbnails are inlined.
+  const PREVIEW = !!window.PREVIEW;
 
-  /* ---------- nav: scrolled state ---------- */
+  function escapeHTML(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function parseYouTube(url) {
+    if (!url) return null;
+    const m = String(url).match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (m) return { id: m[1], vertical: /\/shorts\//.test(url) };
+    if (/^[A-Za-z0-9_-]{11}$/.test(url)) return { id: url, vertical: false };
+    return null;
+  }
+
+  function thumb(id, small) {
+    if (small && window.THUMBS_SM && window.THUMBS_SM[id]) return window.THUMBS_SM[id];
+    if (window.THUMBS && window.THUMBS[id]) return window.THUMBS[id];
+    return `https://i.ytimg.com/vi/${id}/${small ? "mqdefault" : "maxresdefault"}.jpg`;
+  }
+
+  // YouTube serves a tiny grey image when no HD thumbnail exists — fall back to hqdefault.
+  function guardThumb(img, id) {
+    const fallback = () => {
+      if (img.dataset.fb) return;
+      img.dataset.fb = "1";
+      img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    };
+    img.addEventListener("error", fallback);
+    img.addEventListener("load", () => { if (img.naturalWidth > 0 && img.naturalWidth <= 120) fallback(); });
+  }
+
+  const items = projects.map((p) => ({ ...p, yt: parseYouTube(p.youtube) })).filter((p) => p.yt);
+
+  /* ---------- year ---------- */
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* =========================================================
+     INTRO LOADER
+     ========================================================= */
+  const loader = $("#loader");
+  const start = performance.now();
+  document.body.classList.add("is-loading");
+  let introDone = false;
+  function finishIntro() {
+    if (introDone) return;
+    introDone = true;
+    const wait = reduceMotion ? 0 : Math.max(0, 1900 - (performance.now() - start));
+    setTimeout(() => {
+      if (loader) loader.classList.add("is-done");
+      document.body.classList.remove("is-loading");
+      setTimeout(() => root.classList.add("is-ready"), reduceMotion ? 0 : 250);
+      setTimeout(() => loader && loader.remove(), 1400);
+    }, wait);
+  }
+  if (document.readyState === "complete") finishIntro();
+  else window.addEventListener("load", finishIntro, { once: true });
+  setTimeout(finishIntro, 2600); // never wait longer than this
+
+  /* =========================================================
+     HERO — wall of films + rotating word
+     ========================================================= */
+  const wall = $("#heroWall");
+  if (wall && items.length) {
+    const ids = items.map((p) => p.yt.id);
+    const cols = window.innerWidth < 640 ? 4 : 6;
+    let html = "";
+    for (let c = 0; c < cols; c++) {
+      // rotate the list per column so neighbours differ
+      const k = (c * 5) % ids.length;
+      const list = ids.slice(k).concat(ids.slice(0, k)).slice(0, 7);
+      const imgs = list.map((id) => `<img src="${thumb(id, true)}" alt="" loading="eager" decoding="async" />`).join("");
+      html += `<div class="wall__col" style="--dur:${48 + (c % 3) * 14}s">${imgs}${imgs}</div>`;
+    }
+    wall.innerHTML = html;
+  }
+
+  const rotator = $("#rotator");
+  if (rotator && !reduceMotion) {
+    const words = $$("span", rotator);
+    let i = 0;
+    setInterval(() => {
+      const cur = words[i];
+      i = (i + 1) % words.length;
+      const next = words[i];
+      cur.classList.remove("is-active");
+      cur.classList.add("is-leaving");
+      next.classList.remove("is-leaving");
+      next.classList.add("is-active");
+      setTimeout(() => cur.classList.remove("is-leaving"), 900);
+    }, 2400);
+  }
+
+  /* =========================================================
+     NAV
+     ========================================================= */
   const nav = $("#nav");
-  const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 40);
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
-
-  /* ---------- nav: mobile menu ---------- */
+  let lastY = window.scrollY;
   const toggle = $("#navToggle");
   const links = $("#navLinks");
+  const menuOpen = () => links.classList.contains("is-open");
+
   const setMenu = (open) => {
     links.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     document.body.style.overflow = open ? "hidden" : "";
   };
-  toggle.addEventListener("click", () => setMenu(!links.classList.contains("is-open")));
+  toggle.addEventListener("click", () => setMenu(!menuOpen()));
   $$("a", links).forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
-  /* ---------- nav: highlight current section ---------- */
   const navMap = new Map($$("a[href^='#']:not(.btn)", links).map((a) => [a.getAttribute("href").slice(1), a]));
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const link = navMap.get(entry.target.id);
-        if (link && entry.isIntersecting) {
-          navMap.forEach((l) => l.classList.remove("is-active"));
-          link.classList.add("is-active");
-        }
-      });
-    },
-    { rootMargin: "-45% 0px -50% 0px" }
-  );
-  navMap.forEach((_, id) => {
-    const el = document.getElementById(id);
-    if (el) sectionObserver.observe(el);
-  });
-
-  /* ---------- reveal on scroll ---------- */
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-  );
-  const observeReveal = (root = document) => {
-    $$(".reveal:not(.is-in)", root).forEach((el, i) => {
-      // small stagger for siblings
-      el.style.transitionDelay = `${Math.min(i % 4, 3) * 90}ms`;
-      revealObserver.observe(el);
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const link = navMap.get(entry.target.id);
+      if (link && entry.isIntersecting) {
+        navMap.forEach((l) => l.classList.remove("is-active"));
+        link.classList.add("is-active");
+      }
     });
-  };
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  navMap.forEach((_, id) => { const el = document.getElementById(id); if (el) sectionObserver.observe(el); });
 
   /* =========================================================
-     WORK GRID
+     REVEAL
+     ========================================================= */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-in");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  function observeReveal(scope = document) {
+    $$(".reveal:not(.is-in)", scope).forEach((el, i) => {
+      el.style.transitionDelay = `${(i % 3) * 90}ms`;
+      revealObserver.observe(el);
+    });
+  }
+
+  /* =========================================================
+     STATEMENT — words light up as you scroll
+     ========================================================= */
+  const statement = $("#statementText");
+  let words = [];
+  if (statement) {
+    const golden = /^(cinema|film|frame|watching)/i;
+    statement.innerHTML = statement.textContent.trim().split(/\s+/)
+      .map((w) => `<span class="w${golden.test(w) ? " gold" : ""}">${escapeHTML(w)}</span>`).join(" ");
+    words = $$(".w", statement);
+  }
+
+  /* =========================================================
+     REEL — top films, horizontal on scroll (desktop) / swipe (mobile)
+     ========================================================= */
+  const reel = $("#reel");
+  const reelTrack = $("#reelTrack");
+  const reelBar = $("#reelBar");
+  const reelViewport = $(".reel__viewport");
+  const desktopReel = window.matchMedia("(min-width: 901px)");
+  let reelDistance = 0;
+
+  function videoAttrs(p) {
+    const href = `https://www.youtube.com/watch?v=${p.yt.id}`;
+    return `href="${href}" target="_blank" rel="noopener" data-id="${p.yt.id}" data-cursor="Play"`;
+  }
+
+  if (reelTrack) {
+    reelTrack.innerHTML = items.slice(0, 7).map((p, i) => `
+      <a class="film" ${videoAttrs(p)} aria-label="Watch: ${escapeHTML(p.title)}">
+        <img src="${thumb(p.yt.id)}" alt="" loading="${i < 2 ? "eager" : "lazy"}" decoding="async" data-thumb="${p.yt.id}" />
+        <span class="film__num">${String(i + 1).padStart(2, "0")}</span>
+        <div class="film__body">
+          <span class="film__cat">${escapeHTML(labels[p.category] || "")}</span>
+          <h3 class="film__title">${escapeHTML(p.title)}</h3>
+          <span class="film__watch"><i>▶</i> Watch film</span>
+        </div>
+      </a>`).join("");
+  }
+
+  function sizeReel() {
+    if (!reel || !reelTrack) return;
+    if (desktopReel.matches && !reduceMotion) {
+      reelDistance = Math.max(0, reelTrack.scrollWidth - window.innerWidth);
+      reel.style.height = `${window.innerHeight + reelDistance}px`;
+    } else {
+      reelDistance = 0;
+      reel.style.height = "";
+      reelTrack.style.transform = "";
+    }
+  }
+
+  if (reelViewport) {
+    reelViewport.addEventListener("scroll", () => {
+      if (desktopReel.matches) return;
+      const max = reelViewport.scrollWidth - reelViewport.clientWidth;
+      if (reelBar) reelBar.style.transform = `scaleX(${max > 0 ? reelViewport.scrollLeft / max : 0})`;
+    }, { passive: true });
+  }
+
+  /* =========================================================
+     LIBRARY GRID
      ========================================================= */
   const grid = $("#workGrid");
-  const projects = typeof PROJECTS !== "undefined" ? PROJECTS : [];
-  const labels = typeof CATEGORY_LABELS !== "undefined" ? CATEGORY_LABELS : {};
-
-  function parseYouTube(url) {
-    if (!url) return null;
-    const m = String(url).match(
-      /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
-    );
-    if (m) return { id: m[1], vertical: /\/shorts\//.test(url) };
-    if (/^[A-Za-z0-9_-]{11}$/.test(url)) return { id: url, vertical: false };
-    return null;
-  }
-
-  const posterTints = [
-    ["rgba(201,164,92,.28)", "rgba(110,60,40,.30)"],
-    ["rgba(90,120,170,.28)", "rgba(201,164,92,.18)"],
-    ["rgba(140,80,150,.26)", "rgba(40,90,110,.26)"],
-    ["rgba(170,70,60,.26)", "rgba(201,164,92,.20)"],
-  ];
-
-  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
-
-  function escapeHTML(s) {
-    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
-
-  function renderProjects() {
-    const frag = document.createDocumentFragment();
-
-    projects.forEach((p, i) => {
-      const yt = parseYouTube(p.youtube);
-      const label = labels[p.category] || p.category || "";
-      const el = document.createElement(yt ? "button" : "article");
-      el.className = "card reveal" + (p.featured ? " card--featured" : "");
-      el.dataset.category = p.category || "";
-      if (yt) {
-        el.type = "button";
-        el.setAttribute("aria-label", `Play: ${p.title}`);
-      }
-
-      let media;
-      if (yt) {
-        media = `
-          <img src="https://i.ytimg.com/vi/${yt.id}/maxresdefault.jpg" alt="" loading="lazy" decoding="async" data-id="${yt.id}" />
-          <span class="card__play">${playIcon}</span>`;
-      } else {
-        const [a, b] = posterTints[i % posterTints.length];
-        media = `
-          <div class="card__poster" style="--poster-a:${a};--poster-b:${b}">
-            <span>Coming soon</span>
-          </div>`;
-      }
-
-      el.innerHTML = `
+  if (grid) {
+    grid.innerHTML = items.map((p) => `
+      <a class="card reveal" ${videoAttrs(p)} data-category="${escapeHTML(p.category)}" aria-label="Watch: ${escapeHTML(p.title)}">
         <div class="card__media">
-          ${media}
-          ${label ? `<span class="card__badge">${escapeHTML(label)}</span>` : ""}
+          <img src="${thumb(p.yt.id)}" alt="" loading="lazy" decoding="async" data-thumb="${p.yt.id}" />
+          ${labels[p.category] ? `<span class="card__badge">${escapeHTML(labels[p.category])}</span>` : ""}
         </div>
         <div class="card__body">
-          ${p.featured ? `<p class="card__kicker">Featured Film</p>` : ""}
           <p class="card__meta">${escapeHTML(p.year || "")}</p>
           <h3 class="card__title">${escapeHTML(p.title)}</h3>
           ${p.description ? `<p class="card__desc">${escapeHTML(p.description)}</p>` : ""}
-          ${p.featured && yt ? `<span class="btn btn--gold btn--small card__watch">▶ Watch Film</span>` : ""}
-        </div>`;
-
-      if (yt) {
-        el.addEventListener("click", () => openModal(p, yt));
-        const img = $("img", el);
-        // YouTube serves a tiny 120px grey image when no HD thumbnail exists — fall back.
-        const fallback = () => {
-          if (!img.dataset.fallback) {
-            img.dataset.fallback = "1";
-            img.src = `https://i.ytimg.com/vi/${yt.id}/hqdefault.jpg`;
-          }
-        };
-        img.addEventListener("error", fallback);
-        img.addEventListener("load", () => { if (img.naturalWidth <= 120) fallback(); });
-      }
-
-      frag.appendChild(el);
-    });
-
-    grid.appendChild(frag);
+        </div>
+      </a>`).join("");
   }
+  $$("img[data-thumb]").forEach((img) => { if (!window.THUMBS) guardThumb(img, img.dataset.thumb); });
 
-  renderProjects();
-
-  /* ---------- filters ---------- */
+  // filters
   const filterBtns = $$(".filter");
   filterBtns.forEach((btn) => {
+    const f = btn.dataset.filter;
+    if (f !== "all" && !items.some((p) => p.category === f)) btn.hidden = true;
     btn.addEventListener("click", () => {
-      const f = btn.dataset.filter;
-      filterBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
+      filterBtns.forEach((b) => { const on = b === btn; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); });
       $$(".card", grid).forEach((card) => {
         const show = f === "all" || card.dataset.category === f;
         card.classList.toggle("is-hidden", !show);
@@ -178,49 +253,185 @@
     });
   });
 
-  // hide filter buttons for categories with no projects
-  filterBtns.forEach((btn) => {
-    const f = btn.dataset.filter;
-    if (f !== "all" && !projects.some((p) => p.category === f)) btn.hidden = true;
-  });
+  // 3D tilt on cards
+  if (finePointer && !reduceMotion) {
+    $$(".card", grid).forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-6px)`;
+      });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    });
+  }
 
   /* =========================================================
-     VIDEO MODAL
+     VIDEO MODAL (full site) — preview mode just follows the link
      ========================================================= */
   const modal = $("#modal");
   const modalFrame = $("#modalFrame");
-  const modalDialog = $(".modal__dialog", modal);
+  const modalDialog = modal && $(".modal__dialog", modal);
   let lastFocus = null;
 
-  function openModal(p, yt) {
+  function openModal(p) {
     lastFocus = document.activeElement;
-    modalDialog.classList.toggle("is-vertical", yt.vertical);
-    modalFrame.innerHTML = `<iframe
-      src="https://www.youtube-nocookie.com/embed/${yt.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
-      title="${escapeHTML(p.title)}"
-      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-      allowfullscreen></iframe>`;
+    modalDialog.classList.toggle("is-vertical", p.yt.vertical);
+    modalFrame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${p.yt.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+      title="${escapeHTML(p.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     $("#modalTitle").textContent = p.title;
     $("#modalDesc").textContent = p.description || "";
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     $(".modal__close", modal).focus();
   }
-
   function closeModal() {
     modal.hidden = true;
     modalFrame.innerHTML = "";
     document.body.style.overflow = "";
     if (lastFocus) lastFocus.focus();
   }
-
-  $$("[data-close]", modal).forEach((el) => el.addEventListener("click", closeModal));
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (!modal.hidden) closeModal();
-      else if (links.classList.contains("is-open")) setMenu(false);
+  if (modal) {
+    $$("[data-close]", modal).forEach((el) => el.addEventListener("click", closeModal));
+    if (!PREVIEW) {
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a[data-id]");
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const p = items.find((it) => it.yt.id === a.dataset.id);
+        if (!p) return;
+        e.preventDefault();
+        openModal(p);
+      });
     }
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (modal && !modal.hidden) closeModal();
+    else if (menuOpen()) setMenu(false);
   });
+
+  /* =========================================================
+     SERVICES — floating preview follows the cursor
+     ========================================================= */
+  const svcFloat = $("#svcFloat");
+  const svcImg = $("#svcFloatImg");
+  const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const floatPos = { x: pointer.x, y: pointer.y };
+  if (svcFloat && finePointer) {
+    $$(".svc__row").forEach((row) => {
+      row.addEventListener("pointerenter", () => {
+        const id = row.dataset.thumb;
+        if (id) svcImg.src = thumb(id);
+        svcFloat.classList.add("is-on");
+      });
+      row.addEventListener("pointerleave", () => svcFloat.classList.remove("is-on"));
+    });
+  }
+
+  /* =========================================================
+     CURSOR + MAGNETIC BUTTONS + CTA GLOW
+     ========================================================= */
+  const cursor = $("#cursor");
+  const cursorLabel = $("#cursorLabel");
+  const cur = { x: pointer.x, y: pointer.y };
+  window.addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    if (cursor && e.pointerType === "mouse") cursor.classList.add("is-visible");
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => cursor && cursor.classList.remove("is-visible"));
+
+  if (cursor && finePointer) {
+    document.addEventListener("pointerover", (e) => {
+      const t = e.target.closest("[data-cursor]");
+      cursor.classList.toggle("is-big", !!t);
+      cursorLabel.textContent = t ? t.dataset.cursor : "";
+    });
+  }
+
+  if (finePointer && !reduceMotion) {
+    $$(".magnetic").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - (r.left + r.width / 2);
+        const y = e.clientY - (r.top + r.height / 2);
+        btn.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
+      });
+      btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
+    });
+  }
+
+  const cta = $("#cta");
+  const ctaGlow = $("#ctaGlow");
+  if (cta && ctaGlow && finePointer && !reduceMotion) {
+    cta.addEventListener("pointermove", (e) => {
+      const r = cta.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width / 2;
+      const y = e.clientY - r.top - r.height * 0.6;
+      ctaGlow.style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+    });
+  }
+
+  /* =========================================================
+     ONE ANIMATION LOOP for everything scroll / pointer driven
+     ========================================================= */
+  const processLine = $("#processLine");
+  const processEl = $(".process");
+  const heroEl = $(".hero");
+
+  function frame() {
+    const vh = window.innerHeight;
+    const y = window.scrollY;
+
+    // nav: solid after scrolling, hides on the way down
+    if (nav) {
+      nav.classList.toggle("is-scrolled", y > 40);
+      if (!menuOpen()) nav.classList.toggle("is-hidden", y > lastY && y > vh * 0.8);
+      lastY = y;
+    }
+
+    // hero wall parallax
+    if (wall && heroEl && y < vh * 1.2) {
+      const mx = (pointer.x / window.innerWidth - 0.5) * 30;
+      const my = (pointer.y / vh - 0.5) * 20;
+      wall.style.translate = `${-mx}px ${-my + y * 0.25}px`;
+    }
+
+    // statement words
+    if (words.length) {
+      const r = statement.getBoundingClientRect();
+      const p = clamp((vh * 0.82 - r.top) / (r.height + vh * 0.25), 0, 1);
+      const lit = Math.round(p * words.length);
+      for (let i = 0; i < words.length; i++) words[i].style.opacity = i < lit ? 1 : 0.16;
+    }
+
+    // reel
+    if (reel && reelDistance > 0) {
+      const r = reel.getBoundingClientRect();
+      const p = clamp(-r.top / reelDistance, 0, 1);
+      reelTrack.style.transform = `translate3d(${-p * reelDistance}px,0,0)`;
+      if (reelBar) reelBar.style.transform = `scaleX(${p})`;
+    }
+
+    // process line
+    if (processLine && processEl) {
+      const r = processEl.getBoundingClientRect();
+      processLine.style.transform = `scaleX(${clamp((vh * 0.85 - r.top) / (vh * 0.6), 0, 1)})`;
+    }
+
+    // cursor + floating preview (eased)
+    cur.x += (pointer.x - cur.x) * 0.22;
+    cur.y += (pointer.y - cur.y) * 0.22;
+    if (cursor) cursor.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0)`;
+    if (svcFloat) {
+      floatPos.x += (pointer.x - floatPos.x) * 0.12;
+      floatPos.y += (pointer.y - floatPos.y) * 0.12;
+      svcFloat.style.left = `${floatPos.x}px`;
+      svcFloat.style.top = `${floatPos.y}px`;
+    }
+
+    requestAnimationFrame(frame);
+  }
 
   /* =========================================================
      CONTACT FORM → opens the visitor's email app
@@ -228,119 +439,31 @@
   const STUDIO_EMAIL = "bbhardwaj1470@gmail.com";
   const form = $("#contactForm");
   const note = $("#formNote");
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    let ok = true;
-    $$("[required]", form).forEach((input) => {
-      const valid = input.value.trim() !== "" && (input.type !== "email" || /^\S+@\S+\.\S+$/.test(input.value.trim()));
-      input.closest(".field").classList.toggle("is-invalid", !valid);
-      if (!valid) ok = false;
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let ok = true;
+      $$("[required]", form).forEach((input) => {
+        const v = input.value.trim();
+        const valid = v !== "" && (input.type !== "email" || /^\S+@\S+\.\S+$/.test(v));
+        input.closest(".field").classList.toggle("is-invalid", !valid);
+        if (!valid) ok = false;
+      });
+      if (!ok) { note.textContent = "Please fill in your name, a valid email and a short message."; return; }
+      const data = new FormData(form);
+      const subject = `New project enquiry — ${data.get("type")}`;
+      const body = `Name: ${data.get("name")}\nEmail: ${data.get("email")}\nProject type: ${data.get("type")}\n\n${data.get("message")}`;
+      window.location.href = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      note.textContent = `Your email app should open now. If it doesn’t, email us directly at ${STUDIO_EMAIL}`;
     });
-    if (!ok) {
-      note.textContent = "Please fill in your name, a valid email and a short message.";
-      return;
-    }
-
-    const data = new FormData(form);
-    const subject = `New project enquiry — ${data.get("type")}`;
-    const body =
-      `Name: ${data.get("name")}\n` +
-      `Email: ${data.get("email")}\n` +
-      `Project type: ${data.get("type")}\n\n` +
-      `${data.get("message")}`;
-
-    window.location.href = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    note.textContent = "Your email app should open now. If it doesn’t, email us directly at " + STUDIO_EMAIL;
-  });
-
-  $$("input, textarea", form).forEach((input) =>
-    input.addEventListener("input", () => input.closest(".field").classList.remove("is-invalid"))
-  );
-
-  /* =========================================================
-     HERO — drifting cosmic dust
-     ========================================================= */
-  const canvas = $("#heroCanvas");
-  const ctx = canvas.getContext("2d");
-  let w = 0, h = 0, dpr = 1, particles = [], rafId = null, running = false;
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const count = Math.min(170, Math.round((w * h) / 8500));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.4 + 0.3,
-      z: Math.random() * 0.8 + 0.2, // depth: affects speed & parallax
-      vy: -(Math.random() * 0.25 + 0.05),
-      vx: (Math.random() - 0.5) * 0.08,
-      t: Math.random() * Math.PI * 2,
-      gold: Math.random() < 0.55,
-    }));
+    $$("input, textarea", form).forEach((input) => input.addEventListener("input", () => input.closest(".field").classList.remove("is-invalid")));
   }
 
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    mouse.x += (mouse.tx - mouse.x) * 0.04;
-    mouse.y += (mouse.ty - mouse.y) * 0.04;
-
-    for (const p of particles) {
-      if (!reduceMotion) {
-        p.x += p.vx * p.z;
-        p.y += p.vy * p.z;
-        p.t += 0.015;
-        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
-      }
-      const px = p.x + mouse.x * 18 * p.z;
-      const py = p.y + mouse.y * 18 * p.z;
-      const alpha = (0.35 + Math.sin(p.t) * 0.3) * p.z + 0.1;
-      ctx.beginPath();
-      ctx.arc(px, py, p.r * (0.6 + p.z), 0, Math.PI * 2);
-      ctx.fillStyle = p.gold ? `rgba(233,205,142,${alpha})` : `rgba(236,231,223,${alpha * 0.7})`;
-      ctx.fill();
-    }
-  }
-
-  function loop() {
-    draw();
-    rafId = requestAnimationFrame(loop);
-  }
-  function start() {
-    if (running || reduceMotion) return;
-    running = true;
-    loop();
-  }
-  function stop() {
-    running = false;
-    cancelAnimationFrame(rafId);
-  }
-
-  resize();
-  draw();
-  window.addEventListener("resize", () => { resize(); draw(); });
-  window.addEventListener("pointermove", (e) => {
-    mouse.tx = e.clientX / window.innerWidth - 0.5;
-    mouse.ty = e.clientY / window.innerHeight - 0.5;
-  }, { passive: true });
-
-  // only animate while the hero is on screen
-  let heroVisible = true;
-  new IntersectionObserver(([entry]) => {
-    heroVisible = entry.isIntersecting;
-    heroVisible ? start() : stop();
-  }).observe(canvas);
-  document.addEventListener("visibilitychange", () => (document.hidden || !heroVisible ? stop() : start()));
-
-  /* ---------- kick off reveals (after cards are rendered) ---------- */
+  /* ---------- go ---------- */
+  sizeReel();
+  window.addEventListener("resize", sizeReel);
+  window.addEventListener("load", sizeReel);
+  desktopReel.addEventListener?.("change", sizeReel);
   observeReveal();
+  requestAnimationFrame(frame);
 })();
