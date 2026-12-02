@@ -125,6 +125,19 @@ const CATEGORY_LABELS = {
 };
 
 /* =========================================================
+   THE TEAM — shown under the founder in the About area
+   photo: put the picture in assets/team/ and write its path,
+          e.g. "assets/team/alok.jpg". Leave "" to show initials.
+   ========================================================= */
+const TEAM = [
+  { name: "Alok Singh",      role: "Editor · Sound Artist",  photo: "" },
+  { name: "Uday Agarwal",    role: "Brahma Studio",          photo: "" },
+  { name: "Himanshu Mishra", role: "Brahma Studio",          photo: "" },
+  { name: "Vansh Rathore",   role: "Brahma Studio",          photo: "" },
+  { name: "Abhay Yadav",     role: "Brahma Studio",          photo: "" },
+];
+
+/* =========================================================
    BOOK A CALL — your availability (India time, IST)
    ========================================================= */
 const BOOKING = {
