@@ -130,12 +130,13 @@ const CATEGORY_LABELS = {
           e.g. "assets/team/alok.jpg". Leave "" to show initials.
    ========================================================= */
 const TEAM = [
-  { name: "Alok Singh",      role: "Editor · Sound Artist",  photo: "" },
-  { name: "Uday Agarwal",    role: "Brahma Studio",          photo: "" },
-  { name: "Himanshu Mishra", role: "Brahma Studio",          photo: "" },
-  { name: "Vansh Rathore",   role: "Brahma Studio",          photo: "" },
-  { name: "Abhay Yadav",     role: "Brahma Studio",          photo: "" },
+  { name: "Alok Singh",      role: "Editor · Sound Artist",  photo: "assets/team/alok.jpg" },
+  { name: "Himanshu Mishra", role: "Brahma Studio",          photo: "assets/team/himanshu.jpg" },
+  { name: "Vansh Rathore",   role: "Brahma Studio",          photo: "assets/team/vansh.jpg" },
+  { name: "Abhay Yadav",     role: "Brahma Studio",          photo: "assets/team/abhay.jpg" },
 ];
+/* Photos are cropped so every face sits at the same height and size
+   (eyes at 40% of the frame, 800×1000). Send new photos to keep that match. */
 
 /* =========================================================
    BOOK A CALL — your availability (India time, IST)
