@@ -586,6 +586,52 @@ h1, h2, h3, p, blockquote { margin: 0; }
 .footer__copy { font-size: 13px; color: var(--muted); }
 .footer__word { margin-top: 40px; font-family: var(--display); font-size: 27vw; line-height: 0.78; text-align: center; letter-spacing: 0.02em; color: transparent; -webkit-text-stroke: 1px rgba(214, 173, 94, 0.35); background: linear-gradient(180deg, rgba(214, 173, 94, 0.16), transparent 80%); -webkit-background-clip: text; background-clip: text; user-select: none; }
 
+/* ---------- floating WhatsApp ---------- */
+.wa-float {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 120;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #25d366;
+  box-shadow: 0 14px 34px -10px rgba(37, 211, 102, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s, opacity 0.6s var(--ease);
+}
+.wa-float::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25d366; animation: waPulse 2.6s ease-out infinite; }
+@keyframes waPulse { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+.wa-float svg { width: 32px; height: 32px; }
+.wa-float__bubble { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; }
+.wa-float__phone { fill: #fff; }
+.wa-float:hover { transform: translateY(-4px) scale(1.06); box-shadow: 0 20px 44px -10px rgba(37, 211, 102, 0.85); }
+.wa-float__tip {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  padding: 9px 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: #15110a;
+  background: var(--text);
+  box-shadow: 0 10px 30px -10px #000;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(8px, -50%);
+  transition: opacity 0.3s, transform 0.4s var(--ease);
+}
+.wa-float__tip::after { content: ""; position: absolute; left: 100%; top: 50%; margin-top: -6px; border: 6px solid transparent; border-left-color: var(--text); }
+.wa-float:hover .wa-float__tip, .wa-float:focus-visible .wa-float__tip { opacity: 1; transform: translate(0, -50%); }
+.js .wa-float { visibility: hidden; }
+.js.is-ready .wa-float { visibility: visible; animation: waIn 0.9s var(--ease) 1.2s backwards; }
+@keyframes waIn { from { opacity: 0; transform: translateY(30px) scale(0.6); } }
+@media (max-width: 640px) { .wa-float { width: 54px; height: 54px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } .wa-float svg { width: 28px; height: 28px; } .wa-float__tip { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wa-float::before { display: none; } }
+
 /* ---------- modal ---------- */
 .modal { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: var(--gutter); }
 .modal[hidden] { display: none; }
