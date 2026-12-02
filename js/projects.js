@@ -123,3 +123,16 @@ const CATEGORY_LABELS = {
   "3d-faceless": "3D Faceless Animation",
   "ai-short-film": "AI Short Film",
 };
+
+/* =========================================================
+   BOOK A CALL — your availability (India time, IST)
+   ========================================================= */
+const BOOKING = {
+  daysAhead: 21,                       // how many days clients can book ahead
+  closedDays: [0],                     // 0 = Sunday, 6 = Saturday … days you don't take calls
+  slots: ["11:00", "12:00", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00"], // 24-hour IST
+  durationMinutes: 20,
+  minNoticeHours: 2,                   // earliest a same-day call can be booked
+  whatsapp: "919759268617",            // country code + number, no "+"
+  email: "bbhardwaj1470@gmail.com",
+};
