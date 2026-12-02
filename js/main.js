@@ -460,6 +460,29 @@
   }
 
   /* =========================================================
+     TEAM
+     ========================================================= */
+  const teamGrid = $("#teamGrid");
+  const team = typeof TEAM !== "undefined" ? TEAM : [];
+  if (teamGrid) {
+    if (!team.length) {
+      const sec = $("#team");
+      if (sec) sec.hidden = true;
+    } else {
+      const initials = (n) => String(n).trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+      teamGrid.innerHTML = team.map((m) => `
+        <li class="member reveal">
+          <div class="member__photo">
+            ${m.photo ? `<img src="${escapeHTML(m.photo)}" alt="${escapeHTML(m.name)}" loading="lazy" decoding="async" />`
+                      : `<span class="member__initials" aria-hidden="true">${escapeHTML(initials(m.name))}</span>`}
+          </div>
+          <h3 class="member__name">${escapeHTML(m.name)}</h3>
+          ${m.role ? `<p class="member__role">${escapeHTML(m.role)}</p>` : ""}
+        </li>`).join("");
+    }
+  }
+
+  /* =========================================================
      BOOK A CALL — pick a date + IST slot, send by WhatsApp / email,
      or add to Google Calendar with the studio invited as a guest
      ========================================================= */
