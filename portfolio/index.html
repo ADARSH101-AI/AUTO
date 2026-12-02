@@ -52,7 +52,7 @@
       <a href="#work">Library</a>
       <a href="#services">Services</a>
       <a href="#about">About</a>
-      <a href="#contact" class="btn btn--small btn--gold magnetic">Hire Us</a>
+      <a href="#book" class="btn btn--small btn--gold magnetic">Book a Call</a>
     </nav>
 
     <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
@@ -86,7 +86,7 @@
         </p>
         <div class="hero__cta">
           <a href="#reel" class="btn btn--gold magnetic">▶ Watch Our Films</a>
-          <a href="#contact" class="btn btn--ghost magnetic">Start a Project</a>
+          <a href="#book" class="btn btn--ghost magnetic">Book a Call</a>
         </div>
       </div>
 
@@ -199,9 +199,8 @@
     <section class="section" id="about">
       <div class="container founder">
         <div class="founder__portrait reveal" id="founderPortrait">
-          <!-- To add the founder photo: put it in assets/ (e.g. assets/adarsh.jpg) and replace the <span> below with:
-               <img src="assets/adarsh.jpg" alt="Adarsh Bhardwaj, founder of Brahma Studio" /> -->
-          <span class="founder__initials">AB</span>
+          <img src="assets/adarsh.jpg" alt="Adarsh Bhardwaj, founder of Brahma Studio" loading="lazy" decoding="async" />
+          <span class="founder__badge">Founder · Brahma Studio</span>
         </div>
 
         <div class="founder__body">
@@ -273,7 +272,86 @@
       <div class="container cta__inner">
         <p class="eyebrow">Have a story to tell?</p>
         <h2 class="cta__title"><span>Let’s make it</span><em>legendary.</em></h2>
-        <a href="#contact" class="btn btn--gold btn--big magnetic">Start a Project →</a>
+        <a href="#book" class="btn btn--gold btn--big magnetic">Book a Free Call →</a>
+      </div>
+    </section>
+
+    <!-- ============ BOOK A CALL ============ -->
+    <section class="section book" id="book">
+      <div class="container book__grid">
+        <div class="book__info">
+          <p class="eyebrow reveal">Book a Call</p>
+          <h2 class="display reveal">Let’s plan your <em>next film</em></h2>
+          <p class="section__lead reveal">Pick a time for a free discovery call. We’ll talk about your channel, your story and how to bring it to life on screen.</p>
+
+          <ul class="book__points reveal">
+            <li><b>20 min</b><span>Free, no obligation</span></li>
+            <li><b>Meet · WhatsApp · Phone</b><span>Your choice of call</span></li>
+            <li><b>IST</b><span>All times in India time</span></li>
+          </ul>
+
+          <div class="book__host reveal">
+            <img src="assets/adarsh-avatar.jpg" alt="" width="64" height="64" />
+            <div>
+              <p class="book__host-name">Adarsh Bhardwaj</p>
+              <p class="book__host-role">You’ll speak directly with the founder</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="book__panel reveal" id="bookPanel">
+          <form id="bookForm" novalidate>
+            <div class="book__step">
+              <div class="book__step-head">
+                <p class="book__label"><span>1</span> Choose a date</p>
+                <div class="book__nav">
+                  <button type="button" class="book__arrow" id="datePrev" aria-label="Earlier dates">←</button>
+                  <button type="button" class="book__arrow" id="dateNext" aria-label="Later dates">→</button>
+                </div>
+              </div>
+              <p class="book__month" id="bookMonth"></p>
+              <div class="book__dates" id="bookDates" role="listbox" aria-label="Available dates"></div>
+            </div>
+
+            <div class="book__step">
+              <p class="book__label"><span>2</span> Choose a time <small>(IST)</small></p>
+              <div class="book__slots" id="bookSlots" role="listbox" aria-label="Available times"></div>
+            </div>
+
+            <div class="book__step">
+              <p class="book__label"><span>3</span> Your details</p>
+              <div class="book__types" role="radiogroup" aria-label="Call type">
+                <label><input type="radio" name="calltype" value="Google Meet" checked /><span>Google Meet</span></label>
+                <label><input type="radio" name="calltype" value="WhatsApp call" /><span>WhatsApp</span></label>
+                <label><input type="radio" name="calltype" value="Phone call" /><span>Phone</span></label>
+              </div>
+              <div class="form__row">
+                <label class="field"><span>Your name</span><input type="text" id="b-name" required autocomplete="name" /></label>
+                <label class="field"><span>Your email</span><input type="email" id="b-email" required autocomplete="email" /></label>
+              </div>
+              <label class="field"><span>WhatsApp / phone <i>(optional)</i></span><input type="tel" id="b-phone" autocomplete="tel" /></label>
+              <label class="field"><span>What would you like to make?</span><textarea id="b-topic" rows="3" placeholder="Channel link, topic, type of video, deadline…"></textarea></label>
+            </div>
+
+            <div class="book__summary" id="bookSummary">Pick a date and time to continue.</div>
+            <button type="submit" class="btn btn--gold btn--block" id="bookSubmit">Request this slot</button>
+            <p class="form__note" id="bookNote"></p>
+          </form>
+
+          <div class="book__done" id="bookDone" hidden>
+            <div class="book__check" aria-hidden="true">✓</div>
+            <h3>Almost done: send your request</h3>
+            <p class="book__done-when" id="bookWhen"></p>
+            <p class="book__done-text">Send the request with one tap. We’ll confirm your slot and share the call details.</p>
+            <div class="book__actions">
+              <a class="btn btn--gold" id="bookWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+              <a class="btn btn--ghost" id="bookMail">Send by Email</a>
+              <a class="btn btn--ghost" id="bookCal" target="_blank" rel="noopener">Add to Google Calendar</a>
+            </div>
+            <p class="book__fallback">Or reach us directly: <b>bbhardwaj1470@gmail.com</b> · <b>+91 97592 68617</b></p>
+            <button type="button" class="book__change" id="bookChange">← Change date or time</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -338,7 +416,7 @@
     <div class="container footer__inner">
       <p class="footer__tag">Creating worlds with AI.</p>
       <nav class="footer__links" aria-label="Footer">
-        <a href="#reel">Films</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a>
+        <a href="#reel">Films</a><a href="#services">Services</a><a href="#about">About</a><a href="#book">Book a Call</a><a href="#contact">Contact</a>
       </nav>
       <p class="footer__copy">© <span id="year"></span> Brahma Studio · Founded by Adarsh Bhardwaj</p>
     </div>

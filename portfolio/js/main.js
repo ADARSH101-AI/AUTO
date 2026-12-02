@@ -459,6 +459,158 @@
     $$("input, textarea", form).forEach((input) => input.addEventListener("input", () => input.closest(".field").classList.remove("is-invalid")));
   }
 
+  /* =========================================================
+     BOOK A CALL — pick a date + IST slot, send by WhatsApp / email,
+     or add to Google Calendar with the studio invited as a guest
+     ========================================================= */
+  const bookForm = $("#bookForm");
+  if (bookForm) {
+    const B = Object.assign({
+      daysAhead: 21, closedDays: [0], slots: ["11:00", "12:00", "15:00", "16:00", "17:00", "18:00"],
+      durationMinutes: 20, minNoticeHours: 2, whatsapp: "919759268617", email: "bbhardwaj1470@gmail.com",
+    }, typeof BOOKING !== "undefined" ? BOOKING : {});
+    const IST = 330; // minutes ahead of UTC
+    const datesEl = $("#bookDates");
+    const slotsEl = $("#bookSlots");
+    const monthEl = $("#bookMonth");
+    const summaryEl = $("#bookSummary");
+    const noteEl = $("#bookNote");
+    const doneEl = $("#bookDone");
+    let picked = { date: null, time: null };
+
+    // "now" as IST wall-clock time, kept in a UTC Date for simple maths
+    const nowIST = () => new Date(Date.now() + IST * 60000);
+    const t0 = nowIST();
+    const today = Date.UTC(t0.getUTCFullYear(), t0.getUTCMonth(), t0.getUTCDate());
+    const fmt = (ms, opts) => new Date(ms).toLocaleDateString("en-IN", Object.assign({ timeZone: "UTC" }, opts));
+    const to12 = (hhmm) => {
+      const [h, m] = hhmm.split(":").map(Number);
+      return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+    };
+    const slotMs = (dayMs, hhmm) => { const [h, m] = hhmm.split(":").map(Number); return dayMs + (h * 60 + m) * 60000; };
+    const slotOpen = (dayMs, hhmm) => slotMs(dayMs, hhmm) > nowIST().getTime() + B.minNoticeHours * 3600000;
+
+    const days = [];
+    for (let i = 0; i < B.daysAhead; i++) {
+      const ms = today + i * 86400000;
+      const dow = new Date(ms).getUTCDay();
+      days.push({ ms, open: !B.closedDays.includes(dow) && B.slots.some((t) => slotOpen(ms, t)) });
+    }
+
+    datesEl.innerHTML = days.map((d, i) => `
+      <button type="button" class="date" data-i="${i}" role="option" aria-selected="false" ${d.open ? "" : "disabled"}
+        aria-label="${fmt(d.ms, { weekday: "long", day: "numeric", month: "long" })}${d.open ? "" : " (unavailable)"}">
+        <small>${i === 0 ? "Today" : fmt(d.ms, { weekday: "short" })}</small>
+        <b>${fmt(d.ms, { day: "numeric" })}</b>
+        <em>${fmt(d.ms, { month: "short" })}</em>
+      </button>`).join("");
+
+    function setMonth() {
+      const first = $$(".date", datesEl).find((b) => b.offsetLeft + b.offsetWidth > datesEl.scrollLeft + 4);
+      const ms = picked.date !== null ? picked.date : days[first ? +first.dataset.i : 0].ms;
+      monthEl.textContent = fmt(ms, { month: "long", year: "numeric" });
+    }
+
+    function renderSlots() {
+      if (picked.date === null) { slotsEl.innerHTML = `<p class="book__empty">Choose a date first.</p>`; return; }
+      slotsEl.innerHTML = B.slots.map((t) => {
+        const ok = slotOpen(picked.date, t);
+        const sel = picked.time === t;
+        return `<button type="button" class="slot${sel ? " is-selected" : ""}" data-t="${t}" role="option" aria-selected="${sel}" ${ok ? "" : "disabled"}>${to12(t)}</button>`;
+      }).join("");
+    }
+
+    function renderSummary() {
+      if (picked.date === null || !picked.time) {
+        summaryEl.textContent = picked.date === null ? "Pick a date and time to continue." : "Now pick a time.";
+        return;
+      }
+      summaryEl.innerHTML = `Your call: <b>${fmt(picked.date, { weekday: "long", day: "numeric", month: "long" })}</b> at <b>${to12(picked.time)} IST</b> · ${B.durationMinutes} min`;
+    }
+
+    datesEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".date");
+      if (!btn || btn.disabled) return;
+      $$(".date", datesEl).forEach((b) => { b.classList.toggle("is-selected", b === btn); b.setAttribute("aria-selected", String(b === btn)); });
+      picked = { date: days[+btn.dataset.i].ms, time: null };
+      renderSlots(); renderSummary(); setMonth();
+    });
+    slotsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".slot");
+      if (!btn || btn.disabled) return;
+      picked.time = btn.dataset.t;
+      renderSlots(); renderSummary();
+    });
+    const scrollDates = (dir) => datesEl.scrollBy({ left: dir * datesEl.clientWidth * 0.8, behavior: reduceMotion ? "auto" : "smooth" });
+    $("#datePrev").addEventListener("click", () => scrollDates(-1));
+    $("#dateNext").addEventListener("click", () => scrollDates(1));
+    datesEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); scrollDates(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); scrollDates(-1); }
+    });
+
+    // preselect the first available day
+    const firstOpen = $(".date:not(:disabled)", datesEl);
+    if (firstOpen) firstOpen.click();
+    else { renderSlots(); renderSummary(); setMonth(); }
+
+    const gcal = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+    bookForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("#b-name"), email = $("#b-email");
+      let ok = true;
+      [name, email].forEach((input) => {
+        const v = input.value.trim();
+        const valid = v !== "" && (input.type !== "email" || /^\S+@\S+\.\S+$/.test(v));
+        input.closest(".field").classList.toggle("is-invalid", !valid);
+        if (!valid) ok = false;
+      });
+      if (picked.date === null || !picked.time) { noteEl.textContent = "Please choose a date and a time."; return; }
+      if (!ok) { noteEl.textContent = "Please add your name and a valid email."; return; }
+      noteEl.textContent = "";
+
+      const checked = bookForm.querySelector("input[name=calltype]:checked");
+      const type = checked ? checked.value : "Google Meet";
+      const phone = $("#b-phone").value.trim();
+      const topic = $("#b-topic").value.trim();
+      const when = `${fmt(picked.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}, ${to12(picked.time)} IST`;
+      const lines = [
+        "Hi Brahma Studio! I'd like to book a call.",
+        "",
+        `Date & time: ${when}`,
+        `Call type: ${type}`,
+        `Name: ${name.value.trim()}`,
+        `Email: ${email.value.trim()}`,
+      ];
+      if (phone) lines.push(`WhatsApp/Phone: ${phone}`);
+      if (topic) lines.push(`Project: ${topic}`);
+      const msg = lines.join("\n");
+
+      const startUTC = slotMs(picked.date, picked.time) - IST * 60000;
+      const endUTC = startUTC + B.durationMinutes * 60000;
+      const cal = new URL("https://calendar.google.com/calendar/render");
+      cal.searchParams.set("action", "TEMPLATE");
+      cal.searchParams.set("text", `Call: ${name.value.trim()} × Brahma Studio`);
+      cal.searchParams.set("dates", `${gcal(startUTC)}/${gcal(endUTC)}`);
+      cal.searchParams.set("details", msg);
+      cal.searchParams.set("location", type);
+      cal.searchParams.set("add", B.email);
+
+      $("#bookWa").href = `https://wa.me/${B.whatsapp}?text=${encodeURIComponent(msg)}`;
+      $("#bookMail").href = `mailto:${B.email}?subject=${encodeURIComponent("Call request: " + when)}&body=${encodeURIComponent(msg)}`;
+      $("#bookCal").href = cal.toString();
+      $("#bookWhen").textContent = `${fmt(picked.date, { weekday: "long", day: "numeric", month: "long" })} · ${to12(picked.time)} IST · ${type}`;
+
+      bookForm.hidden = true;
+      doneEl.hidden = false;
+      $("#bookPanel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+
+    $("#bookChange").addEventListener("click", () => { doneEl.hidden = true; bookForm.hidden = false; });
+    [$("#b-name"), $("#b-email")].forEach((i) => i.addEventListener("input", () => i.closest(".field").classList.remove("is-invalid")));
+  }
+
   /* ---------- go ---------- */
   sizeReel();
   window.addEventListener("resize", sizeReel);
