@@ -130,7 +130,7 @@ const CATEGORY_LABELS = {
           e.g. "assets/team/alok.jpg". Leave "" to show initials.
    ========================================================= */
 const TEAM = [
-  { name: "Alok Singh",      role: "Editor · Sound Artist",  photo: "assets/team/alok.jpg" },
+  { name: "Alok Singh",      role: "Brahma Studio",          photo: "assets/team/alok.jpg" },
   { name: "Himanshu Mishra", role: "Brahma Studio",          photo: "assets/team/himanshu.jpg" },
   { name: "Vansh Rathore",   role: "Brahma Studio",          photo: "assets/team/vansh.jpg" },
   { name: "Abhay Yadav",     role: "Brahma Studio",          photo: "assets/team/abhay.jpg" },
