@@ -16,69 +16,103 @@
                      "https://youtu.be/XXXXXXXXXXX"
                      "https://www.youtube.com/shorts/XXXXXXXXXXX"
                    (the thumbnail is picked up automatically)
-     featured    – true for ONE video you want shown large at the top
+     featured    – true for ONE video you want shown extra large at the top
 
    Order here = order on the website.
-   Leave youtube as "" and the card shows a "Coming soon" poster.
    ========================================================= */
 
 const PROJECTS = [
   {
-    title: "Animated Documentary — Title Here",
-    category: "animated-documentary",
-    year: "2025",
-    description: "One line about this film — topic, style or what makes it special.",
-    youtube: "",
+    title: "They Jailed Amit Shah in 2010… Then Everything Changed",
+    category: "cinematic-documentary",
+    year: "2026",
+    description: "A 30-minute political thriller told as a cinematic documentary: arrest, exile and a comeback that changed Indian politics.",
+    youtube: "https://www.youtube.com/watch?v=OjwnkGmLZr4",
     featured: true,
   },
   {
-    title: "Cinematic Documentary — Title Here",
-    category: "cinematic-documentary",
-    year: "2025",
-    description: "Photoreal AI recreation of a historical era or event.",
-    youtube: "",
-  },
-  {
-    title: "3D Faceless Animation — Title Here",
-    category: "3d-faceless",
-    year: "2025",
-    description: "Episode from a faceless YouTube series with consistent 3D characters.",
-    youtube: "",
-  },
-  {
-    title: "AI Short Film — Title Here",
+    title: "How Lord Ganesha Was Born",
     category: "ai-short-film",
-    year: "2025",
-    description: "An original narrative short, written, directed and scored by the studio.",
-    youtube: "",
+    year: "2026",
+    description: "An epic mythological AI short film: the birth of Ganesha, told with emotion and scale.",
+    youtube: "https://www.youtube.com/watch?v=rvmlR_luGlE",
   },
   {
-    title: "Animated Documentary — Title Here",
+    title: "What Happened to Saudi Arabia’s $500 Billion City?",
+    category: "3d-faceless",
+    year: "2026",
+    description: "A faceless 3D explainer on NEOM and The Line: mega-scale renders, maps and motion graphics.",
+    youtube: "https://www.youtube.com/watch?v=p7f9R3jHg58",
+  },
+  {
+    title: "How Marathas Took Revenge on Aurangzeb",
     category: "animated-documentary",
-    year: "2024",
-    description: "One line about this film.",
-    youtube: "",
+    year: "2026",
+    description: "A full-length animated history documentary in 4K: battles, courts and the Maratha resistance.",
+    youtube: "https://www.youtube.com/watch?v=H7cWEOYbQYE",
   },
   {
-    title: "Cinematic Documentary — Title Here",
+    title: "He Tried to Kill Yogi… Then Everything Changed!",
     category: "cinematic-documentary",
-    year: "2024",
-    description: "One line about this film.",
-    youtube: "",
+    year: "2026",
+    description: "A true-crime political story rebuilt with cinematic AI visuals and tension-driven editing.",
+    youtube: "https://www.youtube.com/watch?v=uUcwu7-nz9U",
   },
   {
-    title: "3D Faceless Animation — Title Here",
+    title: "How Chhatrapati Shivaji Killed Afzal Khan",
+    category: "animated-documentary",
+    year: "2025",
+    description: "The legendary Pratapgad encounter as a full animated documentary, from the strategy to the strike.",
+    youtube: "https://www.youtube.com/watch?v=8AY-r-L-7CY",
+  },
+  {
+    title: "Salman Khan’s 41 Calls Destroyed Vivek Oberoi… Then This Happened!",
+    category: "cinematic-documentary",
+    year: "2026",
+    description: "A Bollywood rivalry and comeback story with dramatic recreations and documentary pacing.",
+    youtube: "https://www.youtube.com/watch?v=FZ2GScpWZeI",
+  },
+  {
+    title: "What Really Happened on Flydubai Flight FZ1073?",
     category: "3d-faceless",
-    year: "2024",
-    description: "One line about this film.",
-    youtube: "",
+    year: "2026",
+    description: "An aviation investigation in 3D: cockpit cutaways and a step-by-step reconstruction.",
+    youtube: "https://www.youtube.com/watch?v=BsGp45C9otQ",
   },
   {
-    title: "AI Short Film — Title Here",
+    title: "Kambli Blamed Sachin for His Failure… The Truth Was Different!",
+    category: "cinematic-documentary",
+    year: "2026",
+    description: "A friendship, fame and downfall story from Indian cricket, told as a cinematic documentary.",
+    youtube: "https://www.youtube.com/watch?v=tzjfdLjaEl8",
+  },
+  {
+    title: "How Kashmir Killed Its Own Hindus",
+    category: "animated-documentary",
+    year: "2026",
+    description: "A full documentary on the Kashmiri Hindu exodus with photoreal, emotionally grounded animation.",
+    youtube: "https://www.youtube.com/watch?v=JAmtWTst6ec",
+  },
+  {
+    title: "Mukesh Ambani’s 15-Year Revenge Against His Own Brother!",
+    category: "cinematic-documentary",
+    year: "2026",
+    description: "India’s biggest business feud, dramatised as a high-stakes cinematic documentary.",
+    youtube: "https://www.youtube.com/watch?v=NoN_U7h0olQ",
+  },
+  {
+    title: "Secrets of Ganga: Short Animated Film",
     category: "ai-short-film",
-    year: "2024",
-    description: "One line about this film.",
-    youtube: "",
+    year: "2025",
+    description: "A mythic short film on the descent of the Ganga, with Shiva, the heavens and a raging river.",
+    youtube: "https://www.youtube.com/watch?v=plof-MX2e6k",
+  },
+  {
+    title: "The Temple With ₹1 Lakh Crore That Couldn’t Pay Its Bills!",
+    category: "cinematic-documentary",
+    year: "2026",
+    description: "The mystery of Padmanabhaswamy’s hidden vaults, told through cinematic recreation.",
+    youtube: "https://www.youtube.com/watch?v=uodrxWf1Xk0",
   },
 ];
 

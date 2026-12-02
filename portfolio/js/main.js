@@ -131,9 +131,11 @@
           ${label ? `<span class="card__badge">${escapeHTML(label)}</span>` : ""}
         </div>
         <div class="card__body">
+          ${p.featured ? `<p class="card__kicker">Featured Film</p>` : ""}
           <p class="card__meta">${escapeHTML(p.year || "")}</p>
           <h3 class="card__title">${escapeHTML(p.title)}</h3>
           ${p.description ? `<p class="card__desc">${escapeHTML(p.description)}</p>` : ""}
+          ${p.featured && yt ? `<span class="btn btn--gold btn--small card__watch">▶ Watch Film</span>` : ""}
         </div>`;
 
       if (yt) {
